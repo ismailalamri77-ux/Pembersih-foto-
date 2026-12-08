@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Pembersih Foto Lama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,600&family=Libre+Franklin:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#c7cbc4; --panel:#eef0ea; --panel2:#fbfbf7; --ink:#1a1712; --muted:#5c584e;
+    --line:#9aa093; --accent:#b91f14; --accent-ink:#fff7ea; --accent-soft:#f3d9c8;
+    --amber:#b45309; --stage:#16130f; --stage-dot:#2e2a22; --ok:#166534; --warn:#9a3412;
+    --shadow:6px 6px 0 rgba(26,23,18,.85); --radius:4px; --paper:#fbfbf7;
+    --rule:rgba(26,23,18,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#100e0b; --panel:#1b1813; --panel2:#24201a; --ink:#f2e9d8; --muted:#aa9f8a;
+      --line:#4a4234; --accent:#ff4b2e; --accent-ink:#fff3e6; --accent-soft:#3d1c12;
+      --amber:#f5a623; --stage:#070605; --stage-dot:#211d16; --ok:#4cc38a; --warn:#ff9d6b;
+      --shadow:6px 6px 0 rgba(0,0,0,.7); --paper:#24201a; --rule:rgba(242,233,216,.12);
+    }
+  }
+  body.safelight{
+    --bg:#160604; --panel:#220a06; --panel2:#2d0f08; --ink:#ffd9c4; --muted:#d89a7e;
+    --line:#6e2a18; --accent:#ff2e12; --accent-ink:#fff0e6; --accent-soft:#471407;
+    --amber:#ff7a2e; --stage:#0d0201; --stage-dot:#331007; --paper:#2d0f08; --rule:rgba(255,120,80,.16);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+    background-size:28px 28px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background .3s,color .3s;
+  }
+  /* film perforation rails */
+  body::before,body::after{
+    content:"";position:fixed;top:0;bottom:0;width:20px;z-index:0;pointer-events:none;background:#14110d;
+    background-image:radial-gradient(ellipse 5px 7px at 50% 50%, var(--bg) 96%, transparent);
+    background-size:20px 34px;background-position:center 8px;opacity:.92;
+  }
+  body::before{left:0} body::after{right:0}
+  @media (max-width:760px){body::before,body::after{display:none}}
+  button,select,input{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1380px;margin:0 auto;padding:22px 34px 44px;position:relative;z-index:1}
+
+  header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;margin:4px 0 22px;
+    border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:20px 0 18px;position:relative}
+  header.top::after{content:"";position:absolute;left:0;right:0;bottom:4px;border-bottom:1px solid var(--ink)}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 8px}
+  header.top h1{font-family:"Zilla Slab",serif;font-size:clamp(34px,5.2vw,62px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.01em}
+  header.top h1 em{font-style:italic;color:var(--accent);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+  header.top p.lede{margin:12px 0 0;color:var(--muted);max-width:60ch;font-size:15.5px;line-height:1.6}
+  .stamp{
+    font-family:"Special Elite",monospace;color:var(--accent);border:2.5px solid var(--accent);
+    padding:8px 12px;transform:rotate(-4deg);text-align:center;line-height:1.35;font-size:12px;letter-spacing:.08em;
+    border-radius:3px;opacity:.92;flex:none;background:transparent;
+  }
+  .stamp b{display:block;font-size:15px}
+  .top-actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);
+    background:var(--panel2);border-radius:3px;padding:9px 16px;font-weight:700;font-size:13px;
+    letter-spacing:.04em;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink);
+    transition:transform .1s,box-shadow .1s,background .15s;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--ink);color:var(--accent-ink)}
+  .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--ink)}
+  .btn.small{min-height:36px;padding:6px 11px;font-size:12px}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn[hidden]{display:none}
+
+  .empty-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:20px;align-items:stretch}
+  .dropzone{
+    border:2px dashed var(--accent);border-radius:var(--radius);background:var(--paper);
+    padding:46px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    min-height:400px;position:relative;box-shadow:var(--shadow);
+    background-image:radial-gradient(var(--rule) 1px,transparent 1.3px);background-size:18px 18px;
+  }
+  .dropzone::before,.dropzone::after{content:"+";position:absolute;font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:22px;font-weight:600}
+  .dropzone::before{top:8px;left:12px}.dropzone::after{bottom:8px;right:12px}
+  .dropzone.drag{background:var(--accent-soft);border-style:solid}
+  .dropzone .dz-icon{width:76px;height:76px;border:2px solid var(--ink);border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);box-shadow:4px 4px 0 var(--ink)}
+  .dropzone .dz-icon svg{width:36px;height:36px}
+  .dropzone h2{margin:10px 0 0;font-family:"Zilla Slab",serif;font-size:28px}
+  .dropzone p{margin:0;color:var(--muted);line-height:1.6;max-width:46ch}
+  .dropzone .dz-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .dz-note{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .side-card{background:var(--panel);border:1.5px solid var(--ink);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .side-card h2{margin:0 0 14px;font-family:"Zilla Slab",serif;font-size:21px}
+  .fix-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .fix-list li{display:flex;gap:12px;line-height:1.45;font-size:14.5px;padding:11px 0;border-top:1px dashed var(--line)}
+  .fix-list li:first-child{border-top:none;padding-top:2px}
+  .fix-list li b{display:block;font-family:"Zilla Slab",serif;font-size:16px}
+  .fix-list li span{color:var(--muted)}
+  .fix-list .dot{flex:none;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-top:1px}
+  .fix-list .dot svg{width:15px;height:15px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .step{background:var(--panel);border:1.5px solid var(--ink);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+  .step .n{font-family:"Zilla Slab",serif;font-size:52px;font-weight:700;color:var(--accent);opacity:.28;position:absolute;right:12px;top:2px;line-height:1}
+  .step .tray{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .step h3{margin:6px 0 5px;font-family:"Zilla Slab",serif;font-size:19px}
+  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:34ch}
+
+  /* film strip of eras */
+  .filmstrip{margin-top:20px;background:#14110d;border:1.5px solid var(--ink);padding:14px 14px 12px;box-shadow:var(--shadow)}
+  .filmstrip .fs-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#e8ddc8;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+  .fs-frames{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .fs-frame{border:1px solid #4a4234;padding:8px;background:#1d1913;color:#e8ddc8}
+  .fs-frame .scene{height:86px;position:relative;overflow:hidden}
+  .fs-frame .scene::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:56%;background:rgba(20,16,10,.55);clip-path:polygon(38% 0,62% 0,86% 100%,14% 100%)}
+  .fs-frame .scene::before{content:"";position:absolute;width:34px;height:34px;border-radius:50%;right:14%;top:12%;background:rgba(255,244,200,.9)}
+  .scene.y50{background:linear-gradient(#d9d9d9,#8a8a8a 62%,#4c4c4c)}
+  .scene.y70{background:linear-gradient(#e8b06a,#b56a35 62%,#5e3a1e)}
+  .scene.y85{background:linear-gradient(#9fc6d8,#d9a05b 62%,#6f7d4a)}
+  .scene.y98{background:linear-gradient(#7fb2d9,#cfe3ee 62%,#5d7f3c)}
+  .fs-frame b{display:block;margin-top:8px;font-family:"Zilla Slab",serif;font-size:16px}
+  .fs-frame span{font-size:12.5px;color:#b8ab90;line-height:1.4;display:block}
+
+  .workspace{display:none}
+  .workspace.on{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+  .stage-col{min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1.5px solid var(--ink);border-radius:var(--radius);padding:10px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:6px}
+  .tool-btn{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:52px;border:1.5px solid transparent;background:transparent;border-radius:3px;padding:7px 8px 6px;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .tool-btn svg{width:20px;height:20px}
+  .tool-btn:hover{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+  .tool-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--ink)}
+  .toolbar .sep{width:1px;align-self:stretch;background:var(--line);margin:2px}
+  .toolbar .group{display:flex;align-items:center;gap:6px}
+  .icon-btn{width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--panel2);border-radius:3px;color:var(--ink)}
+  .icon-btn svg{width:18px;height:18px}
+  .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+  .zoom-label{font-family:"IBM Plex Mono",monospace;font-size:13px;min-width:52px;text-align:center}
+  .tool-hint{flex-basis:100%;font-size:13.5px;color:var(--muted);line-height:1.5;padding:4px 4px 0;border-top:1px dashed var(--line)}
+  .tool-hint b{color:var(--ink)}
+
+  .stage-scroll{background:var(--stage);border:2px solid var(--ink);border-radius:var(--radius);overflow:auto;max-height:78vh;
+    background-image:radial-gradient(var(--stage-dot) 1px,transparent 1.4px);background-size:22px 22px;
+    box-shadow:0 0 0 6px var(--panel),8px 8px 0 var(--ink),0 0 42px rgba(255,60,30,.18);position:relative}
+  .stage-inner{position:relative;margin:24px auto;box-shadow:0 16px 44px rgba(0,0,0,.6);line-height:0;background:#000;outline:10px solid #f5efe0;outline-offset:0}
+  .stage-inner canvas{display:block;width:100%;height:auto}
+  #origCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .divider{position:absolute;top:0;bottom:0;width:3px;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;transform:translateX(-1px)}
+  .divider .handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.5);border:2px solid #fff}
+  .divider .handle svg{width:20px;height:20px}
+  .tag{position:absolute;top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.1em;background:rgba(10,8,6,.78);color:#ffe9d6;padding:4px 9px;border:1px solid rgba(255,233,214,.5);pointer-events:none;line-height:1.3}
+  .tag.left{left:10px}.tag.right{right:10px}
+  .brush-cursor{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:5}
+  .clone-marker{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid var(--accent);border-radius:50%;pointer-events:none;display:none;z-index:5;background:rgba(255,255,255,.15)}
+  .clone-marker::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--accent)}
+  .crop-rect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);display:none;pointer-events:none;z-index:4}
+  .processing{position:absolute;inset:0;display:none;place-items:center;background:rgba(20,4,2,.55);color:#ffe9d6;z-index:8;font-weight:700;font-size:15px}
+  .processing.on{display:grid}
+  .spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--panel);border:1.5px dashed var(--line);border-radius:2px;padding:6px 11px;color:var(--muted)}
+  .chip b{color:var(--ink);font-weight:600}
+  .compare-row{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--panel);border:1.5px solid var(--ink);border-radius:var(--radius);padding:10px 16px}
+  .compare-row label{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .compare-row input[type=range]{flex:1}
+  .compare-row .pct{font-family:"IBM Plex Mono",monospace;font-size:13px;min-width:44px;text-align:right}
+
+  .panel{display:grid;gap:16px}
+  .card{background:var(--panel);border:1.5px solid var(--ink);border-radius:var(--radius);padding:18px;box-shadow:4px 4px 0 var(--ink);position:relative}
+  .card::before{content:attr(data-tray);position:absolute;top:-11px;left:14px;background:var(--ink);color:var(--bg);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;font-weight:600}
+  .card:not([data-tray])::before{display:none}
+  .card h2{margin:2px 0 0;font-family:"Zilla Slab",serif;font-size:20px;display:flex;align-items:center;gap:8px}
+  .card h2 svg{width:19px;height:19px;color:var(--accent)}
+  .card .sub{margin:7px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .reset-link{background:none;border:none;color:var(--accent);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;min-height:36px;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
+  .presets{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}
+  .preset{text-align:left;border:1.5px solid var(--ink);background:var(--panel2);border-radius:3px;padding:12px 12px 10px;min-height:56px;position:relative;
+    background-image:radial-gradient(circle 2.2px at 8px 7px,var(--line) 96%,transparent),radial-gradient(circle 2.2px at calc(100% - 8px) 7px,var(--line) 96%,transparent);background-repeat:no-repeat}
+  .preset b{display:block;font-family:"Zilla Slab",serif;font-size:15.5px;margin-top:4px}
+  .preset span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+  .preset:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .preset.active{background:var(--accent-soft);box-shadow:3px 3px 0 var(--ink)}
+  .preset.wide{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
+  .preset.wide span{color:var(--accent-ink);opacity:.88}
+  .era-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .era-btn{border:1.5px solid var(--ink);background:var(--panel2);border-radius:3px;padding:9px 4px;font-family:"Zilla Slab",serif;font-weight:700;font-size:16px}
+  .era-btn span{display:block;font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:10px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+  .era-btn:hover,.era-btn.active{background:var(--accent);color:var(--accent-ink)}
+  .era-btn:hover span,.era-btn.active span{color:var(--accent-ink)}
+
+  .health{display:flex;align-items:center;gap:16px;margin-top:14px;border:1.5px dashed var(--line);padding:12px 14px;background:var(--panel2)}
+  .health .score{font-family:"Zilla Slab",serif;font-size:46px;font-weight:700;line-height:1;color:var(--accent)}
+  .health .score small{font-size:16px;color:var(--muted)}
+  .health .meter{flex:1}
+  .health .meter b{font-size:14px;display:block}
+  .health .meter span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+  .health .bar{height:10px;border:1.5px solid var(--ink);margin-top:8px;background:var(--panel)}
+  .health .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--accent) 0 8px,var(--amber) 8px 16px);transition:width .5s}
+
+  .slider-row{margin-top:13px}
+  .slider-row .lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .slider-row label{font-size:14px;font-weight:700}
+  .slider-row .val{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);font-weight:600;min-width:44px;text-align:right}
+  .slider-row .hint{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:36px;margin:0;cursor:pointer}
+  .seg{display:flex;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;margin-top:10px}
+  .seg button{flex:1;background:var(--panel2);border:none;border-right:1px solid var(--line);padding:10px 5px;font-weight:700;font-size:12.5px;min-height:42px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+  .seg button:last-child{border-right:none}
+  .seg button.active{background:var(--accent);color:var(--accent-ink)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+  .btn-row .btn{flex:1;justify-content:center}
+  select,input[type=text]{width:100%;min-height:42px;border:1.5px solid var(--ink);border-radius:3px;background:var(--panel2);padding:8px 11px;font-size:14.5px;margin-top:6px}
+  .field{margin-top:13px}
+  .field label{font-size:14px;font-weight:700}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #histogram{width:100%;height:76px;display:block;margin-top:12px;background:var(--panel2);border:1.5px solid var(--ink);border-radius:3px}
+  .analysis{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;font-size:13.5px;line-height:1.55}
+  .analysis li{display:flex;gap:9px;padding:8px 0;border-top:1px dashed var(--line)}
+  .analysis li::before{content:"▸";flex:none;color:var(--accent);font-weight:700}
+  .warn-text{color:var(--warn)}
+
+  .guide{margin-top:34px}
+  .guide h2{font-family:"Zilla Slab",serif;font-size:30px;margin:0 0 6px}
+  .guide>p{color:var(--muted);margin:0 0 16px;line-height:1.6;max-width:72ch}
+  .guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+  .guide-card{background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--radius);padding:18px;box-shadow:4px 4px 0 var(--ink);
+    background-image:repeating-linear-gradient(transparent 0 25px,var(--rule) 25px 26px)}
+  .guide-card h3{margin:0 0 7px;font-family:"Zilla Slab",serif;font-size:18px}
+  .guide-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.62}
+  .guide-card p b{color:var(--ink)}
+  footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.7;border-top:3px double var(--ink);padding-top:16px}
+  footer kbd{font-family:"IBM Plex Mono",monospace;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:1px 6px;font-size:12px}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px) rotate(-1deg);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:3px;border:1.5px solid var(--accent);
+    font-weight:700;font-size:14.5px;box-shadow:5px 5px 0 rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    z-index:50;max-width:min(92vw,560px);text-align:center;line-height:1.45}
+  .toast.on{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
+  .hidden-file{display:none}
+
+  @media (min-width:1021px){
+    .stage-col{position:sticky;top:14px}
+    .stage-scroll{max-height:min(70vh,calc(100vh - 340px));min-height:240px}
+  }
+  @media (max-width:1020px){
+    .workspace.on{grid-template-columns:1fr}
+    .empty-grid{grid-template-columns:1fr}
+    .stage-scroll{max-height:56vh}
+    .steps{grid-template-columns:1fr}
+    .top-actions{margin-left:0}
+    .fs-frames{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:16px 12px 36px}
+    .stamp{display:none}
+    .tool-btn{min-width:50px;min-height:48px;font-size:10.5px;padding:6px 4px 5px}
+    .toolbar{gap:6px;padding:8px}
+    .toolbar .sep{display:none}
+    .tool-hint{font-size:12.5px}
+    .presets{grid-template-columns:1fr 1fr}
+    .era-row{grid-template-columns:repeat(2,1fr)}
+    .dropzone{padding:36px 18px;min-height:330px}
+    .compare-row label{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="kicker">Kamar gelap digital · Arsip keluarga</p>
+      <h1>Foto lama masuk,<br><em>kenangan</em> keluar lagi</h1>
+      <p class="lede">Letakkan foto pudar, menguning, atau berbercak di atas meja enlarger. Celupkan ke bak preset, gosok bercaknya, lalu cetak hasilnya — semua di browser ini, foto tidak diunggah ke mana pun.</p>
+    </div>
+    <div class="stamp" aria-hidden="true"><b>RESTORASI</b>tanpa unggah<br>· di perangkat ini ·</div>
+    <div class="top-actions">
+      <button class="btn" id="btnSafelight" type="button" aria-pressed="false" title="Mode lampu merah kamar gelap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Lampu merah
+      </button>
+      <button class="btn" id="btnChange" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        Ganti foto
+      </button>
+      <button class="btn primary" id="btnDownloadTop" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        Unduh hasil
+      </button>
+    </div>
+  </header>
+
+  <!-- ======== EMPTY STATE ======== -->
+  <section id="emptyState">
+    <div class="empty-grid">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 7 4-4 4 4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+        </div>
+        <h2>Letakkan negatifmu di meja ini</h2>
+        <p>Atau pilih dari perangkat, atau tempel gambar dari clipboard dengan Ctrl+V. Hasil scan dan foto hasil jepretan ulang sama-sama bisa dibersihkan.</p>
+        <div class="dz-btns">
+          <button class="btn primary" id="btnPick" type="button">Pilih foto</button>
+          <button class="btn" id="btnSample" type="button">Coba foto contoh</button>
+        </div>
+        <span class="dz-note">JPG · PNG · WEBP · GIF · BMP — ukuran berapa pun, diproses lokal</span>
+      </div>
+
+      <div class="side-card">
+        <h2>Kerusakan yang bisa dibantu</h2>
+        <ul class="fix-list">
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><div><b>Pudar &amp; berkabut</b><span>Titik hitam-putih dan penghilang kabut mengembalikan kedalaman gambar.</span></div></li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><div><b>Menguning / sepia berlebih</b><span>Keseimbangan putih otomatis menetralkan rona kuning kertas tua.</span></div></li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><div><b>Bercak, debu &amp; goresan</b><span>Kuas perbaikan dan kloning menambal noda satu per satu.</span></div></li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><div><b>Buram &amp; bernoise</b><span>Penajaman, kejernihan, dan peredam noise untuk detail yang lebih tegas.</span></div></li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></span><div><b>Miring &amp; tepi berlebih</b><span>Pelurus sudut, putar, balik, dan potong dengan rasio cetak umum.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="n">1</span><span class="tray">Bak 01 · Masuk</span><h3>Masukkan foto</h3><p>Scan foto cetak atau jepret ulang tegak lurus dengan cahaya rata, lalu masukkan ke sini.</p></div>
+      <div class="step"><span class="n">2</span><span class="tray">Bak 02 · Celup</span><h3>Bersihkan</h3><p>Mulai dari tombol Otomatis, sesuaikan slider, lalu tambal bercak dengan kuas bila perlu.</p></div>
+      <div class="step"><span class="n">3</span><span class="tray">Bak 03 · Cetak</span><h3>Unduh hasil</h3><p>Pilih format dan ukuran, lalu simpan. PNG untuk arsip, JPG untuk dibagikan dan dicetak.</p></div>
+    </div>
+    <div class="filmstrip" aria-label="Contoh gaya warna per era">
+      <div class="fs-head"><span>Strip uji · gaya era</span><span>tersedia setelah foto dimuat</span></div>
+      <div class="fs-frames">
+        <div class="fs-frame"><div class="scene y50"></div><b>1950-an</b><span>Hitam putih pekat, butiran film halus.</span></div>
+        <div class="fs-frame"><div class="scene y70"></div><b>1970-an</b><span>Sepia hangat seperti album kakek-nenek.</span></div>
+        <div class="fs-frame"><div class="scene y85"></div><b>1980-an</b><span>Warna pudar lembut khas cetakan lama.</span></div>
+        <div class="fs-frame"><div class="scene y98"></div><b>1998</b><span>Warna segar kamera saku akhir 90-an.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== WORKSPACE ======== -->
+  <main class="workspace" id="workspace">
+    <div class="stage-col">
+      <div class="toolbar" role="toolbar" aria-label="Alat foto">
+        <div class="tools" id="tools">
+          <button class="tool-btn active" type="button" data-tool="compare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Bandingkan
+          </button>
+          <button class="tool-btn" type="button" data-tool="pan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Geser
+          </button>
+          <button class="tool-btn" type="button" data-tool="heal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg>Perbaiki
+          </button>
+          <button class="tool-btn" type="button" data-tool="smooth">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2 3.5 6 6.6 6 10.5a6 6 0 1 1-12 0C6 9.6 10 6.5 12 3Z"/></svg>Haluskan
+          </button>
+          <button class="tool-btn" type="button" data-tool="clone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kloning
+          </button>
+          <button class="tool-btn" type="button" data-tool="crop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>Potong
+          </button>
+        </div>
+        <div class="sep" aria-hidden="true"></div>
+        <div class="group">
+          <button class="icon-btn" id="btnUndo" type="button" title="Urungkan (Ctrl+Z)" aria-label="Urungkan" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          </button>
+          <button class="icon-btn" id="btnRedo" type="button" title="Ulangi (Ctrl+Y)" aria-label="Ulangi" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+          </button>
+        </div>
+        <div class="sep" aria-hidden="true"></div>
+        <div class="group" aria-label="Perbesaran">
+          <button class="icon-btn" id="btnZoomOut" type="button" aria-label="Perkecil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button class="icon-btn" id="btnZoomIn" type="button" aria-label="Perbesar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg></button>
+          <button class="btn small" id="btnZoomFit" type="button">Pas layar</button>
+        </div>
+        <p class="tool-hint" id="toolHint"></p>
+      </div>
+
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage-inner" id="stageInner">
+          <canvas id="outCanvas"></canvas>
+          <canvas id="origCanvas"></canvas>
+          <span class="tag left" id="tagLeft">ASLI</span>
+          <span class="tag right" id="tagRight">HASIL</span>
+          <div class="divider" id="divider"><span class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+          <div class="crop-rect" id="cropRect"></div>
+          <div class="clone-marker" id="cloneMarker"></div>
+          <div class="brush-cursor" id="brushCursor"></div>
+        </div>
+        <div class="processing" id="processing"><div><div class="spinner"></div><span id="processingText">Memproses…</span></div></div>
+      </div>
+
+      <div class="compare-row">
+        <label for="compareRange">Sebelum / sesudah</label>
+        <input type="range" id="compareRange" min="0" max="100" value="50" step="0.5" aria-label="Posisi pembanding sebelum dan sesudah">
+        <span class="pct" id="comparePct">50%</span>
+      </div>
+
+      <div class="meta-row" id="metaRow"></div>
+    </div>
+
+    <!-- ======== PANEL ======== -->
+    <aside class="panel">
+      <section class="card" data-tray="Bak 01 · Pengembang">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>Preset perbaikan</h2>
+        <p class="sub">Titik awal berdasarkan jenis kerusakan. Setelah memilih, semua slider tetap bisa diubah manual.</p>
+        <div class="presets" id="presets"></div>
+        <div class="field">
+          <label>Mesin waktu — gaya era</label>
+          <div class="era-row" id="eraRow">
+            <button type="button" class="era-btn" data-era="1950">1950<span>hitam putih</span></button>
+            <button type="button" class="era-btn" data-era="1970">1970<span>sepia hangat</span></button>
+            <button type="button" class="era-btn" data-era="1985">1985<span>pudar lembut</span></button>
+            <button type="button" class="era-btn" data-era="1998">1998<span>warna segar</span></button>
+          </div>
+          <p class="sub">Bukan untuk membersihkan, melainkan memberi foto baru rasa album lama — atau mengembalikan rasa era aslinya.</p>
+        </div>
+      </section>
+
+      <section class="card" data-tray="Laporan kondisi">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Analisis foto asli</h2>
+        <div class="health">
+          <div class="score"><span id="healthScore">–</span><small>/100</small></div>
+          <div class="meter"><b id="healthLabel">Skor kondisi foto asli</b>
+          <span id="healthNote">Dihitung dari kepudaran, rona kuning, kontras, dan butiran.</span>
+          <div class="bar"><i id="healthBar"></i></div></div>
+        </div>
+        <canvas id="histogram" width="640" height="152" aria-label="Histogram kecerahan hasil"></canvas>
+        <ul class="analysis" id="analysisList"></ul>
+      </section>
+
+      <section class="card" data-tray="Bak 02 · Cahaya">
+        <div class="card-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Cahaya</h2>
+        <button class="reset-link" type="button" data-reset-group="cahaya">Atur ulang</button></div>
+        <div data-sliders="cahaya"></div>
+      </section>
+
+      <section class="card" data-tray="Bak 03 · Warna">
+        <div class="card-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/></svg>Warna</h2>
+        <button class="reset-link" type="button" data-reset-group="warna">Atur ulang</button></div>
+        <div data-sliders="warna"></div>
+        <div class="field">
+          <label>Nada akhir</label>
+          <div class="seg" id="toneSeg" role="group" aria-label="Nada akhir">
+            <button type="button" data-tone="normal" class="active">Warna</button>
+            <button type="button" data-tone="bw">Hitam putih</button>
+            <button type="button" data-tone="sepia">Sepia lembut</button>
+          </div>
+          <p class="sub">Hitam putih sering menyelamatkan foto yang warnanya sudah rusak berat dan tidak rata.</p>
+        </div>
+      </section>
+
+      <section class="card" data-tray="Bak 04 · Detail">
+        <div class="card-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Detail &amp; kebersihan</h2>
+        <button class="reset-link" type="button" data-reset-group="detail">Atur ulang</button></div>
+        <div data-sliders="detail"></div>
+      </section>
+
+      <section class="card" data-tray="Meja potong">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>Putar, luruskan &amp; potong</h2>
+        <div class="btn-row">
+          <button class="btn small" id="btnRotL" type="button">Putar kiri 90°</button>
+          <button class="btn small" id="btnRotR" type="button">Putar kanan 90°</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn small" id="btnFlipH" type="button">Balik mendatar</button>
+          <button class="btn small" id="btnFlipV" type="button">Balik tegak</button>
+        </div>
+        <div class="slider-row">
+          <div class="lab"><label for="straightenRange">Luruskan kemiringan</label><span class="val" id="straightenVal">0,0°</span></div>
+          <input type="range" id="straightenRange" min="-12" max="12" step="0.1" value="0">
+          <p class="hint">Geser sampai tepi foto sejajar, lalu terapkan. Sudut kosong hasil putaran dipotong otomatis.</p>
+        </div>
+        <div class="btn-row"><button class="btn small" id="btnStraighten" type="button">Terapkan pelurusan</button></div>
+        <div class="field">
+          <label for="cropRatio">Rasio potong</label>
+          <select id="cropRatio">
+            <option value="0">Bebas</option>
+            <option value="1">1 : 1 — persegi</option>
+            <option value="1.3333">4 : 3 — foto klasik</option>
+            <option value="1.5">3 : 2 — cetak 4R</option>
+            <option value="0.8">4 : 5 — potret</option>
+            <option value="1.7778">16 : 9 — layar lebar</option>
+          </select>
+          <p class="sub">Pilih alat <b>Potong</b> di atas foto, seret area yang dipertahankan, lalu terapkan.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn small primary" id="btnCropApply" type="button" disabled>Terapkan potong</button>
+          <button class="btn small" id="btnCropCancel" type="button" disabled>Batal</button>
+        </div>
+      </section>
+
+      <section class="card" data-tray="Retus tangan">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg>Kuas perbaikan</h2>
+        <p class="sub">Untuk bercak, debu, dan goresan. Perbesar foto dulu agar tambalan rapi, kerjakan noda kecil satu per satu.</p>
+        <div class="slider-row">
+          <div class="lab"><label for="brushSize">Ukuran kuas</label><span class="val" id="brushSizeVal">44 px</span></div>
+          <input type="range" id="brushSize" min="8" max="180" step="2" value="44">
+        </div>
+        <div class="slider-row">
+          <div class="lab"><label for="brushStrength">Kekuatan tambalan</label><span class="val" id="brushStrengthVal">85%</span></div>
+          <input type="range" id="brushStrength" min="10" max="100" step="5" value="85">
+        </div>
+        <div class="btn-row">
+          <button class="btn small" id="btnCloneReset" type="button">Atur ulang titik kloning</button>
+        </div>
+      </section>
+
+      <section class="card" data-tray="Bak 05 · Cetak">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Unduh hasil</h2>
+        <div class="field">
+          <label for="fileName">Nama berkas</label>
+          <input type="text" id="fileName" value="foto-bersih" autocomplete="off">
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="formatSel">Format</label>
+            <select id="formatSel">
+              <option value="image/jpeg">JPG — untuk cetak &amp; bagikan</option>
+              <option value="image/png">PNG — arsip tanpa kompresi</option>
+              <option value="image/webp">WEBP — berkas kecil</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scaleSel">Ukuran keluaran</label>
+            <select id="scaleSel">
+              <option value="0.5">Setengah (50%)</option>
+              <option value="1" selected>Asli (100%)</option>
+              <option value="2">Dua kali (200%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="slider-row" id="qualityRow">
+          <div class="lab"><label for="qualityRange">Kualitas kompresi</label><span class="val" id="qualityVal">92%</span></div>
+          <input type="range" id="qualityRange" min="50" max="100" step="1" value="92">
+        </div>
+        <div class="field">
+          <label>Bingkai kertas foto</label>
+          <div class="seg" id="frameSeg" role="group" aria-label="Bingkai kertas foto">
+            <button type="button" data-frame="none" class="active">Tanpa</button>
+            <button type="button" data-frame="paper">Kertas putih</button>
+            <button type="button" data-frame="caption">+ Keterangan</button>
+          </div>
+        </div>
+        <div class="field" id="captionField" hidden>
+          <label for="captionText">Keterangan di bawah foto</label>
+          <input type="text" id="captionText" value="Kenangan keluarga" maxlength="60" autocomplete="off">
+          <p class="sub">Ditulis seperti catatan tangan di album, hanya pada berkas unduhan.</p>
+        </div>
+        <p class="sub" id="outInfo"></p>
+        <p class="sub">Ukuran 200% memperbesar piksel dengan penghalusan dan penajaman — membantu cetak besar, tetapi tidak menciptakan detail yang sudah hilang dari foto asli.</p>
+        <div class="btn-row">
+          <button class="btn primary" id="btnDownload" type="button">Unduh hasil</button>
+          <button class="btn" id="btnCopy" type="button">Salin gambar</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn small" id="btnResetAdj" type="button">Atur ulang semua slider</button>
+          <button class="btn small" id="btnResetAll" type="button">Kembali ke foto asli</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ======== GUIDE ======== -->
+  <section class="guide">
+    <h2>Kartu indeks: panduan per kerusakan</h2>
+    <p>Urutan yang paling aman: luruskan dan potong dulu, perbaiki cahaya dan warna, tambal bercak, terakhir tajamkan. Simpan juga berkas aslinya — hasil bersih adalah salinan baru.</p>
+    <div class="guide-grid">
+      <div class="guide-card"><h3>Foto pudar seperti berkabut</h3><p>Naikkan <b>Titik hitam</b> sampai bagian tergelap kembali pekat, lalu tambah <b>Hilangkan kabut</b> dan sedikit <b>Kontras</b>. Berhenti sebelum bayangan kehilangan detail.</p></div>
+      <div class="guide-card"><h3>Kertas menguning</h3><p>Naikkan <b>Keseimbangan putih otomatis</b> ke 60–90, lalu koreksi sisa rona dengan <b>Suhu warna</b> ke arah dingin. Kulit yang jadi kebiruan tandanya berlebihan.</p></div>
+      <div class="guide-card"><h3>Bercak &amp; goresan</h3><p>Pakai alat <b>Perbaiki</b> dengan kuas sedikit lebih besar dari noda. Untuk area berpola, <b>Kloning</b> dari bagian bersih di dekatnya memberi hasil lebih alami.</p></div>
+      <div class="guide-card"><h3>Buram &amp; berbutir</h3><p>Naikkan <b>Peredam noise</b> dulu, baru <b>Ketajaman</b> dan <b>Kejernihan</b>. Urutan terbalik membuat butiran ikut menajam dan foto terlihat kasar.</p></div>
+      <div class="guide-card"><h3>Wajah terlalu gelap</h3><p>Naikkan <b>Bayangan</b> untuk mengangkat area gelap tanpa membuat langit putih terbakar. Turunkan <b>Sorotan</b> bila bagian terang kehilangan detail.</p></div>
+      <div class="guide-card"><h3>Batas jujur alat ini</h3><p>Bagian yang hilang total — wajah terkelupas, sobekan besar, detail yang sudah tidak terekam — tidak bisa diciptakan kembali oleh slider. Untuk itu perlu restorasi manual atau layanan restorasi foto.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Pintasan: <kbd>Ctrl</kbd>+<kbd>Z</kbd> urungkan tambalan/potongan · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ulangi · <kbd>[</kbd> <kbd>]</kbd> ukuran kuas · <kbd>Ctrl</kbd>+<kbd>V</kbd> tempel foto dari clipboard.
+    Foto diproses sepenuhnya di browser perangkat ini dan tidak dikirim ke server mana pun.
+  </footer>
+</div>
+
+<input class="hidden-file" type="file" id="fileInput" accept="image/*">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return v<a?a:(v>b?b:v)};
+
+/* ---------------- slider definitions ---------------- */
+var SLIDERS=[
+ {group:"cahaya",key:"exposure",label:"Paparan",min:-100,max:100,def:0,hint:"Terang-gelap keseluruhan, seperti membuka diafragma kamera."},
+ {group:"cahaya",key:"brightness",label:"Kecerahan",min:-100,max:100,def:0},
+ {group:"cahaya",key:"contrast",label:"Kontras",min:-100,max:100,def:0},
+ {group:"cahaya",key:"shadows",label:"Bayangan",min:-100,max:100,def:0,hint:"Mengangkat area gelap saja — untuk wajah yang tenggelam dalam bayang."},
+ {group:"cahaya",key:"highlights",label:"Sorotan",min:-100,max:100,def:0,hint:"Menurunkan bagian paling terang agar detailnya kembali."},
+ {group:"cahaya",key:"blackPoint",label:"Titik hitam",min:0,max:60,def:0,hint:"Obat utama foto pudar: membuat hitam yang abu-abu jadi pekat lagi."},
+ {group:"cahaya",key:"whitePoint",label:"Titik putih",min:0,max:60,def:0,hint:"Membuat putih yang kusam kembali bersih."},
+ {group:"warna",key:"wb",label:"Keseimbangan putih otomatis",min:0,max:100,def:0,hint:"Menetralkan rona kuning kertas tua berdasarkan isi foto."},
+ {group:"warna",key:"temperature",label:"Suhu warna",min:-100,max:100,def:0,hint:"Kiri lebih dingin (biru), kanan lebih hangat (kuning)."},
+ {group:"warna",key:"tint",label:"Rona hijau–magenta",min:-100,max:100,def:0},
+ {group:"warna",key:"saturation",label:"Saturasi",min:-100,max:100,def:0},
+ {group:"warna",key:"vibrance",label:"Kehidupan warna",min:-100,max:100,def:0,hint:"Menghidupkan warna yang pudar tanpa membuat warna kuat jadi berlebihan."},
+ {group:"detail",key:"dehaze",label:"Hilangkan kabut",min:0,max:100,def:0,hint:"Untuk foto berkabut putih karena usia atau pantulan cahaya saat memotret ulang."},
+ {group:"detail",key:"denoise",label:"Peredam noise & butiran",min:0,max:100,def:0,hint:"Menghaluskan butiran kasar. Berlebihan membuat wajah seperti lilin."},
+ {group:"detail",key:"clarity",label:"Kejernihan",min:-100,max:100,def:0,hint:"Kontras lokal: tekstur dan tepi besar jadi lebih tegas."},
+ {group:"detail",key:"sharpen",label:"Ketajaman",min:0,max:100,def:0},
+ {group:"detail",key:"vignette",label:"Vinyet tepi",min:-100,max:100,def:0,hint:"Kanan menggelapkan sudut, kiri mencerahkan sudut yang gelap karena usia."},
+ {group:"detail",key:"grain",label:"Butiran film",min:0,max:50,def:0,hint:"Menambah butiran halus agar hasil terlihat seperti foto film, bukan plastik."}
+];
+var settings={}, sliderEls={};
+SLIDERS.forEach(function(s){settings[s.key]=s.def});
+settings.tone="normal";
+
+SLIDERS.forEach(function(s){
+  var host=document.querySelector('[data-sliders="'+s.group+'"]');
+  var row=document.createElement("div"); row.className="slider-row";
+  row.innerHTML='<div class="lab"><label for="sl-'+s.key+'">'+s.label+'</label><span class="val" id="val-'+s.key+'">0</span></div>'+
+    '<input type="range" id="sl-'+s.key+'" min="'+s.min+'" max="'+s.max+'" step="1" value="'+s.def+'" aria-label="'+s.label+'">'+
+    (s.hint?'<p class="hint">'+s.hint+'</p>':"");
+  host.appendChild(row);
+  var input=row.querySelector("input");
+  sliderEls[s.key]=input;
+  input.addEventListener("input",function(){
+    settings[s.key]=parseFloat(input.value);
+    $("val-"+s.key).textContent=fmtVal(settings[s.key]);
+    clearPresetActive(); scheduleRender();
+  });
+});
+function fmtVal(v){return (v>0?"+":"")+Math.round(v)}
+function syncSliders(){
+  SLIDERS.forEach(function(s){
+    sliderEls[s.key].value=settings[s.key];
+    $("val-"+s.key).textContent=fmtVal(settings[s.key]);
+  });
+  document.querySelectorAll("#toneSeg button").forEach(function(b){
+    b.classList.toggle("active",b.dataset.tone===settings.tone);
+  });
+}
+
+/* ---------------- presets ---------------- */
+var PRESETS=[
+ {id:"auto",name:"Otomatis — sekali klik",desc:"Menganalisis foto ini lalu mengatur slider yang cocok.",wide:true},
+ {id:"pudar",name:"Foto pudar",desc:"Hitam pekat kembali, kabut hilang.",values:{blackPoint:26,whitePoint:14,contrast:22,dehaze:34,saturation:14,clarity:18,sharpen:30}},
+ {id:"kuning",name:"Kertas menguning",desc:"Netralkan rona kuning usia.",values:{wb:78,temperature:-14,saturation:10,blackPoint:12,whitePoint:10,contrast:12,sharpen:24}},
+ {id:"bw",name:"Hitam putih klasik",desc:"Untuk warna yang sudah rusak berat.",values:{tone:"bw",blackPoint:20,whitePoint:12,contrast:26,clarity:24,sharpen:34,grain:8}},
+ {id:"berdebu",name:"Berdebu & berbutir",desc:"Haluskan butiran, lalu tajamkan.",values:{denoise:46,clarity:16,sharpen:38,contrast:10,blackPoint:10}},
+ {id:"gelap",name:"Terlalu gelap",desc:"Angkat bayangan dan paparan.",values:{exposure:34,shadows:42,brightness:8,contrast:8,saturation:12,sharpen:26}},
+ {id:"hidup",name:"Warna hidup",desc:"Warna segar seperti foto baru.",values:{wb:45,saturation:26,vibrance:34,contrast:16,blackPoint:14,whitePoint:8,clarity:20,sharpen:32}},
+ {id:"lembut",name:"Potret lembut",desc:"Kulit halus, kontras rendah.",values:{denoise:30,clarity:-14,contrast:-6,shadows:16,saturation:8,sharpen:14,vignette:14}}
+];
+var presetsHost=$("presets");
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");
+  b.type="button"; b.className="preset"+(p.wide?" wide":""); b.dataset.preset=p.id;
+  b.innerHTML="<b>"+p.name+"</b><span>"+p.desc+"</span>";
+  b.addEventListener("click",function(){applyPreset(p,b)});
+  presetsHost.appendChild(b);
+});
+function clearPresetActive(){
+  document.querySelectorAll(".preset.active").forEach(function(el){el.classList.remove("active")});
+}
+function resetSettings(){
+  SLIDERS.forEach(function(s){settings[s.key]=s.def});
+  settings.tone="normal";
+}
+function applyPreset(p,btn){
+  if(!state.hasImage){toast("Masukkan foto dulu, lalu pilih preset.");return}
+  if(p.id==="auto"){autoClean(); }
+  else{
+    resetSettings();
+    Object.keys(p.values).forEach(function(k){settings[k]=p.values[k]});
+    syncSliders(); scheduleRender();
+    toast("Preset “"+p.name+"” diterapkan. Sesuaikan slider bila perlu.");
+  }
+  clearPresetActive(); if(btn)btn.classList.add("active");
+}
+
+/* ---------------- state ---------------- */
+var state={
+  hasImage:false, name:"foto", fileSize:0, isSample:false,
+  fullOriginal:null, fullEdited:null, prevOriginal:null, prevEdited:null,
+  previewScale:1, tool:"compare", compare:50, zoom:1,
+  history:[], redo:[], cloneSource:null, cropFrac:null,
+  wbGains:{r:1,g:1,b:1}, analysis:null
+};
+var outCanvas=$("outCanvas"), origCanvas=$("origCanvas"),
+    stageInner=$("stageInner"), stageScroll=$("stageScroll");
+
+function makeCanvas(w,h){var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+function cloneCanvas(c){var n=makeCanvas(c.width,c.height);n.getContext("2d").drawImage(c,0,0);return n}
+function scaledCanvas(c,scale){
+  var n=makeCanvas(c.width*scale,c.height*scale),x=n.getContext("2d");
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.drawImage(c,0,0,n.width,n.height);return n;
+}
+
+/* ---------------- toast & processing ---------------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},3400);
+}
+function setProcessing(on,text){
+  $("processing").classList.toggle("on",!!on);
+  if(text)$("processingText").textContent=text;
+}
+
+/* ---------------- image loading ---------------- */
+var fileInput=$("fileInput");
+$("btnPick").addEventListener("click",function(){fileInput.click()});
+$("btnChange").addEventListener("click",function(){fileInput.click()});
+fileInput.addEventListener("change",function(){
+  if(fileInput.files&&fileInput.files[0])loadFile(fileInput.files[0]);
+  fileInput.value="";
+});
+var dropzone=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){
+  document.addEventListener(ev,function(e){e.preventDefault();dropzone.classList.add("drag")});
+});
+["dragleave","drop"].forEach(function(ev){
+  document.addEventListener(ev,function(e){e.preventDefault();if(ev==="drop"||e.target===document)dropzone.classList.remove("drag")});
+});
+document.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)loadFile(f);
+});
+document.addEventListener("paste",function(e){
+  var items=(e.clipboardData||{}).items||[];
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf("image")===0){loadFile(items[i].getAsFile());break}
+  }
+});
+
+function loadFile(file){
+  if(!file||file.type.indexOf("image")!==0){toast("Berkas itu bukan gambar. Pilih JPG, PNG, atau WEBP.");return}
+  setProcessing(true,"Membuka foto…");
+  var done=function(bitmap,w,h){
+    var c=makeCanvas(w,h);c.getContext("2d").drawImage(bitmap,0,0);
+    state.name=file.name.replace(/\.[^.]+$/,"")||"foto";
+    state.fileSize=file.size;state.isSample=false;
+    setImage(c);
+    setProcessing(false);
+    toast("Foto dimuat. Coba tombol Otomatis untuk perbaikan sekali klik.");
+  };
+  var fail=function(){
+    setProcessing(false);
+    toast("Foto tidak bisa dibuka di browser ini. Format HEIC sering bermasalah — ubah dulu ke JPG.");
+  };
+  if(window.createImageBitmap){
+    createImageBitmap(file,{imageOrientation:"from-image"}).then(function(b){done(b,b.width,b.height)}).catch(function(){
+      createImageBitmap(file).then(function(b){done(b,b.width,b.height)}).catch(fail);
+    });
+  }else{
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){done(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)};
+    img.onerror=fail;img.src=url;
+  }
+}
+
+function setImage(canvas){
+  state.fullOriginal=cloneCanvas(canvas);
+  state.fullEdited=cloneCanvas(canvas);
+  state.history=[];state.redo=[];state.cloneSource=null;state.cropFrac=null;
+  state.hasImage=true;state.zoom=1;
+  resetSettings();syncSliders();clearPresetActive();
+  $("emptyState").style.display="none";
+  $("workspace").classList.add("on");
+  $("btnChange").hidden=false;
+  $("btnDownloadTop").disabled=false;
+  $("fileName").value=state.name+"-bersih";
+  buildPreviews(true);
+  updateUndoButtons();updateOutInfo();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function buildPreviews(fit){
+  var w=state.fullEdited.width,h=state.fullEdited.height;
+  state.previewScale=Math.min(1,1400/Math.max(w,h));
+  state.prevOriginal=scaledCanvas(state.fullOriginal,state.previewScale);
+  state.prevEdited=scaledCanvas(state.fullEdited,state.previewScale);
+  outCanvas.width=state.prevEdited.width;outCanvas.height=state.prevEdited.height;
+  origCanvas.width=state.prevOriginal.width;origCanvas.height=state.prevOriginal.height;
+  origCanvas.getContext("2d").drawImage(state.prevOriginal,0,0);
+  analyze();
+  renderNow();
+  updateMeta();updateOutInfo();
+  if(fit)fitStage(); else applyZoom();
+  updateCompare();
+}
+
+/* ---------------- analysis ---------------- */
+function analyze(){
+  var c=state.prevOriginal,x=c.getContext("2d");
+  var data=x.getImageData(0,0,c.width,c.height).data;
+  var n=c.width*c.height,step=Math.max(1,Math.floor(n/60000));
+  var sr=0,sg=0,sb=0,sl=0,sl2=0,ssat=0,count=0;
+  var hist=new Array(256).fill(0);
+  for(var i=0;i<n;i+=step){
+    var j=i*4,r=data[j],g=data[j+1],b=data[j+2];
+    var l=0.2126*r+0.7152*g+0.0722*b;
+    sr+=r;sg+=g;sb+=b;sl+=l;sl2+=l*l;count++;
+    hist[Math.round(clamp(l,0,255))]++;
+    var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    ssat+=mx>0?(mx-mn)/mx:0;
+  }
+  var meanL=sl/count, std=Math.sqrt(Math.max(0,sl2/count-meanL*meanL));
+  var meanR=sr/count,meanG=sg/count,meanB=sb/count;
+  function pct(p){var target=count*p,acc=0;for(var k=0;k<256;k++){acc+=hist[k];if(acc>=target)return k}return 255}
+  var p2=pct(0.02),p98=pct(0.98);
+  /* noise estimate: mean abs horizontal difference on a sample row band */
+  var noise=0,nc=0,W=c.width;
+  for(var y=Math.floor(c.height*0.3);y<Math.floor(c.height*0.7);y+=7){
+    for(var xx=1;xx<W-1;xx+=5){
+      var idx=(y*W+xx)*4;
+      var cur=0.2126*data[idx]+0.7152*data[idx+1]+0.0722*data[idx+2];
+      var nxt=0.2126*data[idx+4]+0.7152*data[idx+5]+0.0722*data[idx+6];
+      noise+=Math.abs(cur-nxt);nc++;
+    }
+  }
+  noise=nc?noise/nc:0;
+  state.wbGains={
+    r:clamp(meanL/Math.max(1,meanR),0.68,1.5),
+    g:clamp(meanL/Math.max(1,meanG),0.68,1.5),
+    b:clamp(meanL/Math.max(1,meanB),0.68,1.5)
+  };
+  state.analysis={meanL:meanL,std:std,p2:p2,p98:p98,meanR:meanR,meanG:meanG,meanB:meanB,
+                  meanSat:ssat/count,noise:noise};
+  renderAnalysis();
+}
+function renderAnalysis(){
+  var a=state.analysis;if(!a)return;
+  var items=[];
+  if(a.p2>34)items.push("<b>Pudar:</b> titik tergelap hanya "+Math.round(a.p2)+"/255 — hitamnya sudah jadi abu-abu. Titik hitam dan penghilang kabut akan membantu besar.");
+  else if(a.p2>16)items.push("<b>Sedikit pudar:</b> titik tergelap "+Math.round(a.p2)+"/255. Naikkan titik hitam secukupnya.");
+  else items.push("<b>Kedalaman bagus:</b> hitam masih pekat ("+Math.round(a.p2)+"/255).");
+  if(a.p98<205)items.push("<b>Putih kusam:</b> bagian terterang "+Math.round(a.p98)+"/255. Titik putih bisa mengembalikan kebersihannya.");
+  var cast=a.meanR-a.meanB;
+  if(cast>26)items.push("<b>Rona kuning kuat:</b> merah melebihi biru sebesar "+Math.round(cast)+". Keseimbangan putih otomatis disarankan 60–90.");
+  else if(cast>12)items.push("<b>Rona hangat:</b> ada sisa kuning usia sebesar "+Math.round(cast)+".");
+  else if(cast<-16)items.push("<b>Rona dingin:</b> foto cenderung kebiruan; suhu warna ke arah hangat bisa menyeimbangkan.");
+  else items.push("<b>Warna cukup netral:</b> tidak ada rona dominan yang mengganggu.");
+  if(a.meanL<82)items.push("<b>Cenderung gelap:</b> kecerahan rata-rata "+Math.round(a.meanL)+"/255. Paparan dan bayangan perlu diangkat.");
+  else if(a.meanL>178)items.push("<b>Cenderung terang:</b> kecerahan rata-rata "+Math.round(a.meanL)+"/255. Turunkan sorotan agar detail tidak hilang.");
+  if(a.std<34)items.push("<b>Kontras rendah:</b> sebaran terang-gelap sempit, khas foto tua yang memudar.");
+  if(a.meanSat<0.16)items.push("<b>Warna sangat pudar:</b> saturasi rata-rata rendah. Kehidupan warna lebih aman daripada saturasi mentah.");
+  if(a.noise>13)items.push("<b>Butiran kasar terdeteksi:</b> peredam noise sebelum penajaman disarankan.");
+  $("analysisList").innerHTML=items.map(function(t){return "<li><span>"+t+"</span></li>"}).join("");
+  updateHealth(a);
+}
+
+
+function updateHealth(a){
+  var score=100;
+  score-=clamp((a.p2-10)*0.55,0,26);
+  score-=clamp(((255-a.p98)-18)*0.32,0,16);
+  score-=clamp((Math.abs(a.meanR-a.meanB)-8)*0.45,0,20);
+  score-=clamp((52-a.std)*0.5,0,16);
+  score-=clamp((a.noise-7)*1.1,0,14);
+  if(a.meanL<82)score-=clamp((82-a.meanL)*0.25,0,10);
+  if(a.meanL>178)score-=clamp((a.meanL-178)*0.25,0,10);
+  score=Math.round(clamp(score,5,99));
+  $("healthScore").textContent=score;
+  $("healthBar").style.width=score+"%";
+  var label,note;
+  if(score>=82){label="Kondisi prima";note="Foto ini masih sehat. Sentuhan ringan saja sudah cukup."}
+  else if(score>=64){label="Menua dengan wajar";note="Ada tanda usia, tetapi mudah dipulihkan dengan preset Otomatis."}
+  else if(score>=44){label="Perlu perawatan";note="Kepudaran atau rona usia cukup terasa. Kerjakan bertahap, jangan sekaligus."}
+  else{label="Rapuh — tangani lembut";note="Kerusakan berat terdeteksi. Simpan salinan asli dan naikkan slider perlahan."}
+  $("healthLabel").textContent="Skor kondisi: "+label;
+  $("healthNote").textContent=note;
+}
+
+function autoClean(){
+  var a=state.analysis;if(!a)return;
+  resetSettings();
+  settings.blackPoint=clamp(Math.round(a.p2/1.5),0,44);
+  settings.whitePoint=clamp(Math.round((255-a.p98)/1.7),0,40);
+  settings.exposure=clamp(Math.round((118-a.meanL)/2.4),-34,52);
+  settings.shadows=a.meanL<105?clamp(Math.round((105-a.meanL)*0.7),0,46):8;
+  settings.highlights=a.p98>248?-18:0;
+  settings.contrast=clamp(Math.round((56-a.std)*0.85),-10,46);
+  var cast=a.meanR-a.meanB;
+  settings.wb=cast>26?80:(cast>12?55:30);
+  settings.temperature=clamp(Math.round(-cast*0.35),-30,22);
+  settings.saturation=a.meanSat<0.2?18:8;
+  settings.vibrance=a.meanSat<0.24?30:14;
+  settings.dehaze=a.p2>30?38:(a.p2>16?20:6);
+  settings.denoise=a.noise>13?42:(a.noise>9?24:10);
+  settings.clarity=22;settings.sharpen=34;
+  syncSliders();scheduleRender();
+  toast("Perbaikan otomatis diterapkan dari analisis foto. Geser slider untuk menyempurnakan, bandingkan dengan garis sebelum/sesudah.");
+}
+
+/* ---------------- processing pipeline ---------------- */
+function blurredCopy(src,radius){
+  var c=makeCanvas(src.width,src.height),x=c.getContext("2d");
+  if(radius>0.2&&"filter" in x){
+    x.filter="blur("+radius.toFixed(1)+"px)";
+    x.drawImage(src,-radius,-radius,src.width+radius*2,src.height+radius*2);
+  }else{
+    var f=clamp(1-radius*0.16,0.08,1);
+    var small=scaledCanvas(src,f);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+    x.drawImage(small,0,0,c.width,c.height);
+  }
+  return c;
+}
+
+function processCanvas(src,blurScale){
+  var s=settings,w=src.width,h=src.height;
+  var work=cloneCanvas(src),wx=work.getContext("2d");
+
+  /* denoise: blend with blurred version */
+  if(s.denoise>0){
+    var blur=blurredCopy(src,(s.denoise/100)*3.2*blurScale);
+    wx.globalAlpha=(s.denoise/100)*0.82;
+    wx.drawImage(blur,0,0);
+    wx.globalAlpha=1;
+  }
+
+  var img=wx.getImageData(0,0,w,h),d=img.data;
+  var lo=s.blackPoint*1.5, hi=255-s.whitePoint*1.5;
+  var levelScale=255/Math.max(40,hi-lo);
+  var expF=Math.pow(2,s.exposure/55);
+  var bright=s.brightness*1.1;
+  var conF=(259*(s.contrast*1.6+255))/(255*(259-s.contrast*1.6));
+  var wbAmt=s.wb/100;
+  var gR=1+(state.wbGains.r-1)*wbAmt, gG=1+(state.wbGains.g-1)*wbAmt, gB=1+(state.wbGains.b-1)*wbAmt;
+  var tempR=s.temperature*0.55, tempB=-s.temperature*0.55;
+  var tintG=-s.tint*0.45, tintRB=s.tint*0.22;
+  var satBase=1+s.saturation/100+(s.dehaze/100)*0.28;
+  var vib=s.vibrance/100;
+  var dehazeBlack=s.dehaze*0.22, dehazeF=1+s.dehaze/220;
+  var vig=s.vignette/100;
+  var grainAmt=s.grain*1.15;
+  var tone=s.tone;
+  var idx=0;
+  for(var y=0;y<h;y++){
+    var dy=(y/h-0.5)*2;
+    for(var x=0;x<w;x++,idx+=4){
+      var r=d[idx],g=d[idx+1],b=d[idx+2];
+      /* levels + dehaze black */
+      r=(r-lo-dehazeBlack)*levelScale*dehazeF;
+      g=(g-lo-dehazeBlack)*levelScale*dehazeF;
+      b=(b-lo-dehazeBlack)*levelScale*dehazeF;
+      /* exposure / brightness / contrast */
+      r=conF*(r*expF+bright-128)+128;
+      g=conF*(g*expF+bright-128)+128;
+      b=conF*(b*expF+bright-128)+128;
+      /* white balance + temperature + tint */
+      r=r*gR+tempR+tintRB;
+      g=g*gG+tintG;
+      b=b*gB+tempB+tintRB;
+      /* shadows / highlights */
+      var luma=0.2126*r+0.7152*g+0.0722*b;
+      var lt=clamp(luma/255,0,1);
+      var lift=(s.shadows/100)*Math.pow(1-lt,2)*72+(s.highlights/100)*Math.pow(lt,2)*72;
+      r+=lift;g+=lift;b+=lift;
+      /* saturation + vibrance */
+      var gray=0.2126*r+0.7152*g+0.0722*b;
+      var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      var curSat=mx>0?clamp((mx-mn)/Math.max(1,mx),0,1):0;
+      var satF=satBase+vib*(1-curSat)*0.95;
+      r=gray+(r-gray)*satF; g=gray+(g-gray)*satF; b=gray+(b-gray)*satF;
+      /* tone */
+      if(tone==="bw"){
+        var gy=0.2126*r+0.7152*g+0.0722*b; r=g=b=gy;
+      }else if(tone==="sepia"){
+        var sy=0.2126*r+0.7152*g+0.0722*b;
+        r=sy*1.08+16; g=sy*0.93+7; b=sy*0.72;
+      }
+      /* vignette */
+      if(vig!==0){
+        var dx=(x/w-0.5)*2;
+        var dist=(dx*dx+dy*dy)/2;
+        var vf=1-vig*0.6*Math.pow(clamp(dist,0,1),1.4);
+        r*=vf;g*=vf;b*=vf;
+      }
+      /* grain (deterministic hash so it does not flicker) */
+      if(grainAmt>0){
+        var hash=((idx*2654435761)>>>0);hash^=hash>>13;hash=(hash*1274126177)>>>0;
+        var nz=((hash&255)/255-0.5)*grainAmt;
+        r+=nz;g+=nz;b+=nz;
+      }
+      d[idx]=r;d[idx+1]=g;d[idx+2]=b;
+    }
+  }
+  wx.putImageData(img,0,0);
+
+  /* clarity: large-radius unsharp */
+  if(s.clarity!==0){
+    var cBlur=blurredCopy(work,Math.max(2,Math.min(w,h)*0.012)*blurScale);
+    var base=wx.getImageData(0,0,w,h),bd=base.data;
+    var bl=cBlur.getContext("2d").getImageData(0,0,w,h).data;
+    var amt=(s.clarity/100)*0.85;
+    for(var i=0;i<bd.length;i+=4){
+      bd[i]+= (bd[i]-bl[i])*amt;
+      bd[i+1]+=(bd[i+1]-bl[i+1])*amt;
+      bd[i+2]+=(bd[i+2]-bl[i+2])*amt;
+    }
+    wx.putImageData(base,0,0);
+  }
+
+  /* sharpen: 3x3 convolution */
+  if(s.sharpen>0){
+    var srcImg=wx.getImageData(0,0,w,h),sd=srcImg.data;
+    var out=wx.createImageData(w,h),od=out.data;
+    od.set(sd);
+    var k=(s.sharpen/100)*0.85, center=1+4*k;
+    for(var yy=1;yy<h-1;yy++){
+      var row=yy*w;
+      for(var xx=1;xx<w-1;xx++){
+        var p=(row+xx)*4;
+        for(var ch=0;ch<3;ch++){
+          od[p+ch]=sd[p+ch]*center-k*(sd[p-4+ch]+sd[p+4+ch]+sd[p-w*4+ch]+sd[p+w*4+ch]);
+        }
+      }
+    }
+    wx.putImageData(out,0,0);
+  }
+  return work;
+}
+
+var renderQueued=false;
+function scheduleRender(){
+  if(renderQueued||!state.hasImage)return;
+  renderQueued=true;
+  requestAnimationFrame(function(){renderQueued=false;renderNow()});
+}
+function renderNow(){
+  if(!state.hasImage)return;
+  var result=processCanvas(state.prevEdited,1);
+  outCanvas.getContext("2d").drawImage(result,0,0);
+  drawHistogram(result);
+}
+function drawHistogram(canvas){
+  var hc=$("histogram"),hx=hc.getContext("2d");
+  var W=hc.width,H=hc.height;
+  hx.clearRect(0,0,W,H);
+  var small=scaledCanvas(canvas,Math.min(1,320/canvas.width));
+  var d=small.getContext("2d").getImageData(0,0,small.width,small.height).data;
+  var bins=new Array(64).fill(0),max=1;
+  for(var i=0;i<d.length;i+=16){
+    var l=Math.round((0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/4);
+    bins[clamp(l,0,63)]++;
+    if(bins[clamp(l,0,63)]>max)max=bins[clamp(l,0,63)];
+  }
+  var style=getComputedStyle(document.documentElement);
+  hx.fillStyle=style.getPropertyValue("--accent").trim()||"#b45309";
+  var bw=W/64;
+  for(var b2=0;b2<64;b2++){
+    var bh=(bins[b2]/max)*(H-14);
+    hx.globalAlpha=0.28+0.72*(b2/63);
+    hx.fillRect(b2*bw+0.5,H-bh,bw-1,bh);
+  }
+  hx.globalAlpha=1;
+  hx.fillStyle=style.getPropertyValue("--muted").trim()||"#888";
+  hx.font="20px 'IBM Plex Mono',monospace";
+  hx.fillText("gelap",8,24);
+  var t="terang";hx.fillText(t,W-hx.measureText(t).width-8,24);
+}
+
+/* ---------------- meta & output info ---------------- */
+function fmtBytes(n){
+  if(!n)return "—";
+  if(n<1024)return n+" B";
+  if(n<1024*1024)return (n/1024).toFixed(0)+" KB";
+  return (n/1024/1024).toFixed(1).replace(".",",")+" MB";
+}
+function updateMeta(){
+  var w=state.fullEdited.width,h=state.fullEdited.height;
+  var mp=(w*h/1e6).toFixed(1).replace(".",",");
+  $("metaRow").innerHTML=
+    '<span class="chip">Berkas <b>'+escapeHtml(state.name)+'</b></span>'+
+    '<span class="chip">Ukuran <b>'+w.toLocaleString("id-ID")+" × "+h.toLocaleString("id-ID")+" px</b></span>"+
+    '<span class="chip"><b>'+mp+' MP</b></span>'+
+    '<span class="chip">Asal <b>'+(state.isSample?"foto contoh buatan":fmtBytes(state.fileSize))+'</b></span>'+
+    '<span class="chip">Pratinjau <b>'+state.prevEdited.width+" × "+state.prevEdited.height+" px</b></span>";
+}
+function escapeHtml(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function updateOutInfo(){
+  if(!state.hasImage)return;
+  var scale=parseFloat($("scaleSel").value);
+  var w=Math.round(state.fullEdited.width*scale),h=Math.round(state.fullEdited.height*scale);
+  var fmt=$("formatSel").value;
+  var ext=fmt==="image/png"?"PNG":(fmt==="image/webp"?"WEBP":"JPG");
+  $("outInfo").textContent="Keluaran: "+w.toLocaleString("id-ID")+" × "+h.toLocaleString("id-ID")+" px · "+ext+
+    (fmt==="image/png"?" · tanpa kompresi":" · kualitas "+$("qualityRange").value+"%");
+  $("qualityRow").style.display=fmt==="image/png"?"none":"";
+}
+$("formatSel").addEventListener("change",updateOutInfo);
+$("scaleSel").addEventListener("change",updateOutInfo);
+$("qualityRange").addEventListener("input",function(){
+  $("qualityVal").textContent=$("qualityRange").value+"%";updateOutInfo();
+});
+
+/* ---------------- compare & zoom ---------------- */
+function updateCompare(){
+  var p=state.compare;
+  origCanvas.style.clipPath="inset(0 "+(100-p)+"% 0 0)";
+  $("divider").style.left=p+"%";
+  $("tagLeft").style.display=p>8?"":"none";
+  $("tagRight").style.display=p<92?"":"none";
+  $("compareRange").value=p;
+  $("comparePct").textContent=Math.round(p)+"%";
+}
+$("compareRange").addEventListener("input",function(){
+  state.compare=parseFloat(this.value);updateCompare();
+});
+function fitStage(){
+  var avail=stageScroll.clientWidth-44;
+  var natural=state.prevEdited?state.prevEdited.width:800;
+  var fitW=Math.min(avail,Math.max(280,natural));
+  stageInner.style.width=fitW+"px";
+  state.fitW=fitW;state.zoom=1;
+  $("zoomLabel").textContent="100%";
+}
+function applyZoom(){
+  if(!state.fitW)fitStage();
+  stageInner.style.width=(state.fitW*state.zoom)+"px";
+  $("zoomLabel").textContent=Math.round(state.zoom*100)+"%";
+}
+$("btnZoomIn").addEventListener("click",function(){state.zoom=clamp(state.zoom*1.3,0.4,6);applyZoom()});
+$("btnZoomOut").addEventListener("click",function(){state.zoom=clamp(state.zoom/1.3,0.4,6);applyZoom()});
+$("btnZoomFit").addEventListener("click",function(){fitStage()});
+window.addEventListener("resize",function(){if(state.hasImage&&state.zoom===1)fitStage()});
+
+/* ---------------- tools ---------------- */
+var TOOL_HINTS={
+  compare:"<b>Bandingkan:</b> seret garis di atas foto untuk melihat asli (kiri) dan hasil (kanan).",
+  pan:"<b>Geser:</b> seret untuk menggeser pandangan saat foto diperbesar.",
+  heal:"<b>Perbaiki:</b> usapkan kuas di atas bercak, debu, atau goresan. Area di sekitarnya dipakai untuk menambal.",
+  smooth:"<b>Haluskan:</b> usapkan untuk melembutkan area kasar, misalnya kulit atau langit yang berbutir.",
+  clone:"<b>Kloning:</b> klik sekali pada area bersih sebagai sumber, lalu usapkan di area rusak. Titik sumber ikut bergerak mengikuti kuas.",
+  crop:"<b>Potong:</b> seret pada foto untuk memilih area yang dipertahankan, lalu tekan Terapkan potong."
+};
+function setTool(tool){
+  state.tool=tool;
+  document.querySelectorAll(".tool-btn").forEach(function(b){
+    b.classList.toggle("active",b.dataset.tool===tool);
+  });
+  $("toolHint").innerHTML=TOOL_HINTS[tool];
+  stageInner.style.touchAction=(tool==="compare"||tool==="pan")?"pan-y":"none";
+  stageInner.style.cursor=tool==="pan"?"grab":(tool==="compare"?"ew-resize":"crosshair");
+  $("brushCursor").style.display="none";
+  updateCloneMarker();
+}
+document.querySelectorAll(".tool-btn").forEach(function(b){
+  b.addEventListener("click",function(){setTool(b.dataset.tool)});
+});
+setTool("compare");
+
+$("brushSize").addEventListener("input",function(){$("brushSizeVal").textContent=this.value+" px"});
+$("brushStrength").addEventListener("input",function(){$("brushStrengthVal").textContent=this.value+"%"});
+$("btnCloneReset").addEventListener("click",function(){
+  state.cloneSource=null;updateCloneMarker();
+  toast("Titik kloning diatur ulang. Klik area bersih pada foto untuk menentukan sumber baru.");
+});
+function updateCloneMarker(){
+  var m=$("cloneMarker");
+  if(state.tool==="clone"&&state.cloneSource){
+    m.style.display="block";
+    m.style.left=(state.cloneSource.x/state.prevEdited.width*100)+"%";
+    m.style.top=(state.cloneSource.y/state.prevEdited.height*100)+"%";
+  }else m.style.display="none";
+}
+
+/* ---------------- history ---------------- */
+function pushHistory(){
+  state.history.push({orig:cloneCanvas(state.fullOriginal),edited:cloneCanvas(state.fullEdited)});
+  if(state.history.length>10)state.history.shift();
+  state.redo=[];updateUndoButtons();
+}
+function updateUndoButtons(){
+  $("btnUndo").disabled=!state.history.length;
+  $("btnRedo").disabled=!state.redo.length;
+}
+function restore(entry){
+  state.fullOriginal=entry.orig;state.fullEdited=entry.edited;
+  state.cloneSource=null;state.cropFrac=null;updateCropUI();
+  buildPreviews(false);updateUndoButtons();
+}
+$("btnUndo").addEventListener("click",function(){
+  if(!state.history.length)return;
+  state.redo.push({orig:cloneCanvas(state.fullOriginal),edited:cloneCanvas(state.fullEdited)});
+  restore(state.history.pop());toast("Langkah terakhir diurungkan.");
+});
+$("btnRedo").addEventListener("click",function(){
+  if(!state.redo.length)return;
+  state.history.push({orig:cloneCanvas(state.fullOriginal),edited:cloneCanvas(state.fullEdited)});
+  restore(state.redo.pop());toast("Langkah diulangi.");
+});
+
+/* ---------------- brush engine ---------------- */
+function stagePoint(e){
+  var rect=stageInner.getBoundingClientRect();
+  return{
+    fx:clamp((e.clientX-rect.left)/rect.width,0,1),
+    fy:clamp((e.clientY-rect.top)/rect.height,0,1),
+    rect:rect
+  };
+}
+function featheredPatch(source,sx,sy,size,downscaleTo){
+  var patch=makeCanvas(size,size),px=patch.getContext("2d");
+  if(downscaleTo&&downscaleTo<size){
+    var tmp=makeCanvas(size,size),tx=tmp.getContext("2d");
+    tx.drawImage(source,sx-size/2,sy-size/2,size,size,0,0,size,size);
+    var small=scaledCanvas(tmp,downscaleTo/size);
+    px.imageSmoothingEnabled=true;px.imageSmoothingQuality="high";
+    px.drawImage(small,0,0,size,size);
+  }else{
+    px.drawImage(source,sx-size/2,sy-size/2,size,size,0,0,size,size);
+  }
+  px.globalCompositeOperation="destination-in";
+  var grad=px.createRadialGradient(size/2,size/2,size*0.18,size/2,size/2,size/2);
+  grad.addColorStop(0,"rgba(0,0,0,1)");
+  grad.addColorStop(0.75,"rgba(0,0,0,0.92)");
+  grad.addColorStop(1,"rgba(0,0,0,0)");
+  px.fillStyle=grad;px.fillRect(0,0,size,size);
+  return patch;
+}
+function dab(ctx,source,x,y,r,strength,mode,cloneOff){
+  var size=Math.max(4,Math.round(r*2));
+  var patch;
+  if(mode==="clone"){
+    patch=featheredPatch(source,x+cloneOff.x,y+cloneOff.y,size,0);
+  }else if(mode==="heal"){
+    patch=featheredPatch(source,x,y,size,Math.max(3,r*0.32));
+  }else{
+    patch=featheredPatch(source,x,y,size,Math.max(5,r*0.85));
+  }
+  ctx.save();
+  ctx.globalAlpha=strength;
+  ctx.drawImage(patch,x-r,y-r);
+  ctx.restore();
+}
+
+var stroke=null;
+stageInner.addEventListener("pointerdown",function(e){
+  if(!state.hasImage)return;
+  var pt=stagePoint(e);
+  stageInner.setPointerCapture(e.pointerId);
+  if(state.tool==="compare"){
+    stroke={type:"compare"};state.compare=pt.fx*100;updateCompare();
+  }else if(state.tool==="pan"){
+    stroke={type:"pan",startX:e.clientX,startY:e.clientY,
+            sl:stageScroll.scrollLeft,st:stageScroll.scrollTop};
+  }else if(state.tool==="crop"){
+    stroke={type:"crop",startFx:pt.fx,startFy:pt.fy};
+    state.cropFrac=null;updateCropUI();
+  }else{
+    /* brush tools */
+    var px=pt.fx*state.prevEdited.width, py=pt.fy*state.prevEdited.height;
+    if(state.tool==="clone"&&!state.cloneSource){
+      state.cloneSource={x:px,y:py};updateCloneMarker();
+      toast("Titik sumber kloning ditentukan. Sekarang usapkan kuas di area yang rusak.");
+      return;
+    }
+    pushHistory();
+    stroke={
+      type:"brush",lastX:px,lastY:py,
+      prevSnap:cloneCanvas(state.prevEdited),
+      fullSnap:cloneCanvas(state.fullEdited),
+      cloneOff:state.tool==="clone"?{x:state.cloneSource.x-px,y:state.cloneSource.y-py}:null
+    };
+    brushAt(px,py,pt.rect);
+  }
+});
+stageInner.addEventListener("pointermove",function(e){
+  var pt=stagePoint(e);
+  /* brush cursor */
+  var bc=$("brushCursor");
+  if(["heal","smooth","clone"].indexOf(state.tool)>=0&&state.hasImage){
+    var size=parseFloat($("brushSize").value);
+    bc.style.display="block";
+    bc.style.width=size+"px";bc.style.height=size+"px";
+    bc.style.left=(pt.fx*100)+"%";bc.style.top=(pt.fy*100)+"%";
+  }else bc.style.display="none";
+
+  if(!stroke)return;
+  if(stroke.type==="compare"){
+    state.compare=pt.fx*100;updateCompare();
+  }else if(stroke.type==="pan"){
+    stageScroll.scrollLeft=stroke.sl-(e.clientX-stroke.startX);
+    stageScroll.scrollTop=stroke.st-(e.clientY-stroke.startY);
+  }else if(stroke.type==="crop"){
+    var x0=Math.min(stroke.startFx,pt.fx),x1=Math.max(stroke.startFx,pt.fx);
+    var y0=Math.min(stroke.startFy,pt.fy),y1=Math.max(stroke.startFy,pt.fy);
+    var ratio=parseFloat($("cropRatio").value);
+    if(ratio>0){
+      var stageRatio=pt.rect.width/pt.rect.height;
+      var hFrac=(x1-x0)*stageRatio/ratio;
+      if(stroke.startFy<=pt.fy){y1=Math.min(1,y0+hFrac)}else{y0=Math.max(0,y1-hFrac)}
+    }
+    state.cropFrac={x:x0,y:y0,w:x1-x0,h:y1-y0};
+    updateCropUI();
+  }else if(stroke.type==="brush"){
+    var px=pt.fx*state.prevEdited.width, py=pt.fy*state.prevEdited.height;
+    var dist=Math.hypot(px-stroke.lastX,py-stroke.lastY);
+    var r=brushRadiusPreview(pt.rect);
+    var steps=Math.max(1,Math.floor(dist/Math.max(2,r*0.35)));
+    for(var i=1;i<=steps;i++){
+      brushAt(stroke.lastX+(px-stroke.lastX)*i/steps,
+              stroke.lastY+(py-stroke.lastY)*i/steps,pt.rect);
+    }
+    stroke.lastX=px;stroke.lastY=py;
+  }
+});
+function endStroke(){
+  if(!stroke)return;
+  if(stroke.type==="brush"){
+    /* resync preview from full-res edit */
+    state.prevEdited=scaledCanvas(state.fullEdited,state.previewScale);
+    renderNow();
+  }
+  if(stroke.type==="crop"&&state.cropFrac&&(state.cropFrac.w<0.02||state.cropFrac.h<0.02)){
+    state.cropFrac=null;updateCropUI();
+  }
+  stroke=null;
+}
+stageInner.addEventListener("pointerup",endStroke);
+stageInner.addEventListener("pointercancel",endStroke);
+stageInner.addEventListener("pointerleave",function(){$("brushCursor").style.display="none"});
+
+function brushRadiusPreview(rect){
+  var displaySize=parseFloat($("brushSize").value);
+  return (displaySize/2)/rect.width*state.prevEdited.width;
+}
+function brushAt(px,py,rect){
+  var rPrev=brushRadiusPreview(rect);
+  var strength=parseFloat($("brushStrength").value)/100;
+  var mode=state.tool;
+  var prevCtx=state.prevEdited.getContext("2d");
+  var fullCtx=state.fullEdited.getContext("2d");
+  var inv=1/state.previewScale;
+  var cloneOffPrev=stroke.cloneOff;
+  var cloneOffFull=cloneOffPrev?{x:cloneOffPrev.x*inv,y:cloneOffPrev.y*inv}:null;
+  /* heal/smooth sample from current canvas; clone samples from stroke snapshot */
+  dab(prevCtx,mode==="clone"?stroke.prevSnap:state.prevEdited,px,py,rPrev,strength,mode,cloneOffPrev);
+  dab(fullCtx,mode==="clone"?stroke.fullSnap:state.fullEdited,px*inv,py*inv,rPrev*inv,strength,mode,cloneOffFull);
+  scheduleRender();
+}
+
+/* ---------------- crop / rotate / flip / straighten ---------------- */
+function updateCropUI(){
+  var rect=$("cropRect"),c=state.cropFrac;
+  if(c&&c.w>0.005&&c.h>0.005){
+    rect.style.display="block";
+    rect.style.left=(c.x*100)+"%";rect.style.top=(c.y*100)+"%";
+    rect.style.width=(c.w*100)+"%";rect.style.height=(c.h*100)+"%";
+    $("btnCropApply").disabled=false;$("btnCropCancel").disabled=false;
+  }else{
+    rect.style.display="none";
+    $("btnCropApply").disabled=true;$("btnCropCancel").disabled=true;
+  }
+}
+$("btnCropCancel").addEventListener("click",function(){state.cropFrac=null;updateCropUI()});
+$("btnCropApply").addEventListener("click",function(){
+  var c=state.cropFrac;if(!c)return;
+  pushHistory();
+  [ "fullOriginal","fullEdited" ].forEach(function(key){
+    var src=state[key];
+    var x=Math.round(c.x*src.width),y=Math.round(c.y*src.height);
+    var w=Math.max(8,Math.round(c.w*src.width)),h=Math.max(8,Math.round(c.h*src.height));
+    var n=makeCanvas(w,h);
+    n.getContext("2d").drawImage(src,x,y,w,h,0,0,w,h);
+    state[key]=n;
+  });
+  state.cropFrac=null;updateCropUI();state.cloneSource=null;
+  buildPreviews(true);
+  toast("Foto dipotong. Gunakan Urungkan bila ingin kembali.");
+});
+function transformBoth(fn,msg){
+  if(!state.hasImage)return;
+  pushHistory();
+  state.fullOriginal=fn(state.fullOriginal);
+  state.fullEdited=fn(state.fullEdited);
+  state.cloneSource=null;state.cropFrac=null;updateCropUI();
+  buildPreviews(true);
+  if(msg)toast(msg);
+}
+function rotate90(c,dir){
+  var n=makeCanvas(c.height,c.width),x=n.getContext("2d");
+  x.translate(n.width/2,n.height/2);x.rotate(dir*Math.PI/2);
+  x.drawImage(c,-c.width/2,-c.height/2);
+  return n;
+}
+function flip(c,horizontal){
+  var n=makeCanvas(c.width,c.height),x=n.getContext("2d");
+  x.translate(horizontal?c.width:0,horizontal?0:c.height);
+  x.scale(horizontal?-1:1,horizontal?1:-1);
+  x.drawImage(c,0,0);
+  return n;
+}
+$("btnRotL").addEventListener("click",function(){transformBoth(function(c){return rotate90(c,-1)},"Foto diputar ke kiri.")});
+$("btnRotR").addEventListener("click",function(){transformBoth(function(c){return rotate90(c,1)},"Foto diputar ke kanan.")});
+$("btnFlipH").addEventListener("click",function(){transformBoth(function(c){return flip(c,true)},"Foto dibalik mendatar.")});
+$("btnFlipV").addEventListener("click",function(){transformBoth(function(c){return flip(c,false)},"Foto dibalik tegak.")});
+
+$("straightenRange").addEventListener("input",function(){
+  $("straightenVal").textContent=parseFloat(this.value).toFixed(1).replace(".",",")+"°";
+  stageInner.style.transform="rotate("+this.value+"deg)";
+});
+$("btnStraighten").addEventListener("click",function(){
+  var deg=parseFloat($("straightenRange").value);
+  stageInner.style.transform="";
+  if(Math.abs(deg)<0.05){toast("Geser slider pelurus dulu sampai tepi foto terlihat sejajar.");return}
+  var rad=deg*Math.PI/180,tan=Math.abs(Math.tan(rad));
+  transformBoth(function(c){
+    var rot=makeCanvas(c.width,c.height),x=rot.getContext("2d");
+    x.translate(c.width/2,c.height/2);x.rotate(rad);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+    x.drawImage(c,-c.width/2,-c.height/2);
+    var cropW=Math.max(50,Math.round(c.width-c.height*tan*1.06));
+    var cropH=Math.max(50,Math.round(c.height-c.width*tan*1.06));
+    var n=makeCanvas(cropW,cropH);
+    n.getContext("2d").drawImage(rot,(c.width-cropW)/2,(c.height-cropH)/2,cropW,cropH,0,0,cropW,cropH);
+    return n;
+  },"Foto diluruskan "+deg.toFixed(1).replace(".",",")+"° dan sudut kosongnya dipotong.");
+  $("straightenRange").value=0;$("straightenVal").textContent="0,0°";
+});
+
+/* ---------------- tone & resets ---------------- */
+document.querySelectorAll("#toneSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    settings.tone=b.dataset.tone;syncSliders();clearPresetActive();scheduleRender();
+  });
+});
+document.querySelectorAll("[data-reset-group]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var group=btn.dataset.resetGroup;
+    SLIDERS.forEach(function(s){if(s.group===group)settings[s.key]=s.def});
+    syncSliders();clearPresetActive();scheduleRender();
+  });
+});
+$("btnResetAdj").addEventListener("click",function(){
+  resetSettings();syncSliders();clearPresetActive();scheduleRender();
+  toast("Semua slider kembali ke nol. Tambalan kuas tetap dipertahankan.");
+});
+$("btnResetAll").addEventListener("click",function(){
+  if(!state.hasImage)return;
+  pushHistory();
+  state.fullEdited=cloneCanvas(state.fullOriginal);
+  resetSettings();syncSliders();clearPresetActive();
+  state.cloneSource=null;
+  buildPreviews(false);
+  toast("Kembali ke foto asli. Urungkan tersedia bila berubah pikiran.");
+});
+
+/* ---------------- download & copy ---------------- */
+function buildExportCanvas(){
+  var scale=parseFloat($("scaleSel").value);
+  var src=scale===1?state.fullEdited:scaledCanvas(state.fullEdited,scale);
+  var blurScale=(src.width/state.prevEdited.width);
+  return applyPaperFrame(processCanvas(src,blurScale));
+}
+function downloadResult(){
+  if(!state.hasImage){toast("Masukkan foto dulu sebelum mengunduh.");return}
+  setProcessing(true,"Menyiapkan hasil ukuran penuh…");
+  setTimeout(function(){
+    try{
+      var canvas=buildExportCanvas();
+      var fmt=$("formatSel").value;
+      var ext=fmt==="image/png"?"png":(fmt==="image/webp"?"webp":"jpg");
+      var name=($("fileName").value.trim()||"foto-bersih").replace(/[\\/:*?"<>|]/g,"-");
+      canvas.toBlob(function(blob){
+        setProcessing(false);
+        if(!blob){toast("Gagal membuat berkas. Coba format JPG.");return}
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement("a");
+        a.href=url;a.download=name+"."+ext;
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},4000);
+        toast("Hasil diunduh: "+name+"."+ext+" ("+fmtBytes(blob.size)+").");
+      },fmt,parseFloat($("qualityRange").value)/100);
+    }catch(err){
+      setProcessing(false);
+      toast("Gagal menyiapkan hasil. Coba ukuran keluaran yang lebih kecil.");
+    }
+  },60);
+}
+$("btnDownload").addEventListener("click",downloadResult);
+$("btnDownloadTop").addEventListener("click",downloadResult);
+$("btnCopy").addEventListener("click",function(){
+  if(!state.hasImage)return;
+  if(!navigator.clipboard||!window.ClipboardItem){
+    toast("Browser ini tidak mendukung salin gambar. Gunakan Unduh hasil.");
+    return;
+  }
+  setProcessing(true,"Menyalin gambar…");
+  setTimeout(function(){
+    buildExportCanvas().toBlob(function(blob){
+      setProcessing(false);
+      if(!blob){toast("Gagal menyalin gambar.");return}
+      navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){
+        toast("Hasil tersalin. Tempel di aplikasi chat atau dokumen dengan Ctrl+V.");
+      }).catch(function(){toast("Izin clipboard ditolak. Gunakan Unduh hasil.")});
+    },"image/png");
+  },60);
+});
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown",function(e){
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"&&e.target.type==="text")return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("btnUndo").click()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();$("btnRedo").click()}
+  else if(e.key==="["||e.key==="]"){
+    var bs=$("brushSize");
+    bs.value=clamp(parseFloat(bs.value)+(e.key==="]"?8:-8),8,180);
+    $("brushSizeVal").textContent=bs.value+" px";
+  }
+});
+
+/* ---------------- sample photo (generated, clearly labelled) ---------------- */
+$("btnSample").addEventListener("click",function(){
+  var c=makeSamplePhoto();
+  state.name="foto-contoh-lama";state.fileSize=0;state.isSample=true;
+  setImage(c);
+  toast("Ini foto contoh buatan yang sengaja dirusak (pudar, kuning, berbercak). Tekan Otomatis untuk melihat perbaikannya.");
+});
+function makeSamplePhoto(){
+  var W=1200,H=900,c=makeCanvas(W,H),x=c.getContext("2d");
+  /* sky */
+  var sky=x.createLinearGradient(0,0,0,H*0.62);
+  sky.addColorStop(0,"#7fb2d9");sky.addColorStop(0.7,"#cfe3ee");sky.addColorStop(1,"#f2e3c2");
+  x.fillStyle=sky;x.fillRect(0,0,W,H*0.62);
+  /* sun */
+  x.fillStyle="#f7d774";x.beginPath();x.arc(W*0.8,H*0.18,58,0,7);x.fill();
+  x.fillStyle="rgba(247,215,116,.35)";x.beginPath();x.arc(W*0.8,H*0.18,92,0,7);x.fill();
+  /* clouds */
+  x.fillStyle="rgba(255,255,255,.92)";
+  [[210,140,70],[300,120,52],[140,125,46],[880,240,54],[960,225,42]].forEach(function(cl){
+    x.beginPath();x.arc(cl[0],cl[1],cl[2],0,7);x.fill();
+  });
+  /* mountains */
+  x.fillStyle="#5d7d8c";
+  x.beginPath();x.moveTo(0,H*0.62);x.lineTo(W*0.24,H*0.3);x.lineTo(W*0.46,H*0.62);x.closePath();x.fill();
+  x.fillStyle="#4c6a7a";
+  x.beginPath();x.moveTo(W*0.34,H*0.62);x.lineTo(W*0.62,H*0.26);x.lineTo(W*0.9,H*0.62);x.closePath();x.fill();
+  x.fillStyle="#eef4f6";
+  x.beginPath();x.moveTo(W*0.575,H*0.335);x.lineTo(W*0.62,H*0.26);x.lineTo(W*0.665,H*0.335);x.lineTo(W*0.635,H*0.31);x.lineTo(W*0.62,H*0.345);x.lineTo(W*0.6,H*0.31);x.closePath();x.fill();
+  /* field */
+  var field=x.createLinearGradient(0,H*0.62,0,H);
+  field.addColorStop(0,"#8fae5a");field.addColorStop(1,"#5d7f3c");
+  x.fillStyle=field;x.fillRect(0,H*0.62,W,H*0.38);
+  /* path */
+  x.fillStyle="#d9c49a";
+  x.beginPath();x.moveTo(W*0.46,H);x.lineTo(W*0.53,H*0.66);x.lineTo(W*0.58,H*0.66);x.lineTo(W*0.68,H);x.closePath();x.fill();
+  /* house */
+  var hx=W*0.14,hy=H*0.52;
+  x.fillStyle="#f3ead8";x.fillRect(hx,hy,240,170);
+  x.fillStyle="#a34a38";
+  x.beginPath();x.moveTo(hx-26,hy);x.lineTo(hx+120,hy-104);x.lineTo(hx+266,hy);x.closePath();x.fill();
+  x.fillStyle="#6b4a2f";x.fillRect(hx+96,hy+76,52,94);
+  x.fillStyle="#bcd6e4";x.fillRect(hx+26,hy+42,48,48);x.fillRect(hx+168,hy+42,48,48);
+  x.strokeStyle="#6b4a2f";x.lineWidth=5;
+  x.strokeRect(hx+26,hy+42,48,48);x.strokeRect(hx+168,hy+42,48,48);
+  /* tree */
+  x.fillStyle="#6b4a2f";x.fillRect(W*0.83,H*0.56,20,130);
+  x.fillStyle="#4e7a3a";
+  [[0.845,0.47,86],[0.79,0.53,58],[0.9,0.53,58]].forEach(function(t){
+    x.beginPath();x.arc(W*t[0],H*t[1],t[2],0,7);x.fill();
+  });
+  x.fillStyle="#c94f42";
+  for(var i=0;i<26;i++){
+    var ang=Math.random()*7,rad=Math.random()*80;
+    x.beginPath();x.arc(W*0.845+Math.cos(ang)*rad,H*0.48+Math.sin(ang)*rad*0.8,6,0,7);x.fill();
+  }
+  /* people silhouettes on path */
+  function person(px,py,scale,color){
+    x.fillStyle=color;
+    x.beginPath();x.arc(px,py-64*scale,17*scale,0,7);x.fill();
+    x.beginPath();
+    x.moveTo(px-20*scale,py);x.lineTo(px-13*scale,py-46*scale);
+    x.lineTo(px+13*scale,py-46*scale);x.lineTo(px+20*scale,py);x.closePath();x.fill();
+  }
+  person(W*0.545,H*0.86,1.25,"#33415c");
+  person(W*0.605,H*0.855,1.12,"#8c3b54");
+
+  /* ---- damage: age the photo ---- */
+  var img=x.getImageData(0,0,W,H),d=img.data;
+  for(var p=0;p<d.length;p+=4){
+    var r=d[p],g=d[p+1],b=d[p+2];
+    var gray=0.2126*r+0.7152*g+0.0722*b;
+    /* desaturate + sepia/yellow cast + fade (lift blacks, lower whites) */
+    r=gray+(r-gray)*0.45; g=gray+(g-gray)*0.45; b=gray+(b-gray)*0.45;
+    r=r*1.12+34; g=g*0.98+22; b=b*0.62+6;
+    r=52+r*0.68; g=48+g*0.68; b=40+b*0.68;
+    var nz=(Math.random()-0.5)*26;
+    d[p]=r+nz;d[p+1]=g+nz;d[p+2]=b+nz;
+  }
+  x.putImageData(img,0,0);
+  /* vignette darkening */
+  var vg=x.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,W*0.72);
+  vg.addColorStop(0,"rgba(60,40,15,0)");vg.addColorStop(1,"rgba(60,40,15,.5)");
+  x.fillStyle=vg;x.fillRect(0,0,W,H);
+  /* dust spots */
+  for(var s2=0;s2<130;s2++){
+    x.fillStyle=Math.random()>0.5?"rgba(255,250,235,.75)":"rgba(70,52,30,.55)";
+    x.beginPath();x.arc(Math.random()*W,Math.random()*H,Math.random()*3.4+0.7,0,7);x.fill();
+  }
+  /* larger blotches */
+  for(var bl2=0;bl2<9;bl2++){
+    var bx=Math.random()*W,by=Math.random()*H,br=18+Math.random()*46;
+    var bg=x.createRadialGradient(bx,by,2,bx,by,br);
+    bg.addColorStop(0,"rgba(120,88,44,.4)");bg.addColorStop(1,"rgba(120,88,44,0)");
+    x.fillStyle=bg;x.beginPath();x.arc(bx,by,br,0,7);x.fill();
+  }
+  /* scratches */
+  x.strokeStyle="rgba(255,252,240,.65)";x.lineWidth=1.6;
+  for(var sc=0;sc<7;sc++){
+    var sx=Math.random()*W;
+    x.beginPath();x.moveTo(sx,Math.random()*H*0.3);
+    x.lineTo(sx+(Math.random()-0.5)*60,H*(0.55+Math.random()*0.45));x.stroke();
+  }
+  /* slight blur to simulate soft old print */
+  var soft=blurredCopy(c,1.1);
+  x.drawImage(soft,0,0);
+  return c;
+}
+
+
+/* ---------------- safelight, era, frame ---------------- */
+$("btnSafelight").addEventListener("click",function(){
+  var on=document.body.classList.toggle("safelight");
+  this.setAttribute("aria-pressed",on?"true":"false");
+  toast(on?"Lampu merah menyala. Selamat bekerja di kamar gelap.":"Lampu putih menyala kembali.");
+});
+var ERAS={
+  "1950":{tone:"bw",blackPoint:24,whitePoint:10,contrast:30,clarity:20,sharpen:30,grain:14,vignette:22,saturation:0},
+  "1970":{tone:"sepia",blackPoint:12,whitePoint:4,contrast:8,saturation:6,vibrance:4,clarity:6,sharpen:16,grain:10,vignette:26,temperature:14},
+  "1985":{tone:"normal",blackPoint:4,whitePoint:0,contrast:-8,saturation:-16,vibrance:-6,temperature:10,clarity:-6,sharpen:12,grain:7,vignette:14,exposure:6},
+  "1998":{tone:"normal",wb:40,blackPoint:16,whitePoint:10,contrast:18,saturation:24,vibrance:26,clarity:20,sharpen:34,dehaze:10}
+};
+document.querySelectorAll(".era-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(!state.hasImage){toast("Masukkan foto dulu, lalu pilih era.");return}
+    resetSettings();
+    var v=ERAS[b.dataset.era];
+    Object.keys(v).forEach(function(k){settings[k]=v[k]});
+    syncSliders();clearPresetActive();scheduleRender();
+    document.querySelectorAll(".era-btn").forEach(function(x){x.classList.toggle("active",x===b)});
+    toast("Gaya era "+b.dataset.era+" diterapkan. Slider tetap bisa diubah manual.");
+  });
+});
+var frameMode="none";
+document.querySelectorAll("#frameSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    frameMode=b.dataset.frame;
+    document.querySelectorAll("#frameSeg button").forEach(function(x){x.classList.toggle("active",x===b)});
+    $("captionField").hidden=frameMode!=="caption";
+  });
+});
+function applyPaperFrame(canvas){
+  if(frameMode==="none")return canvas;
+  var side=Math.round(canvas.width*0.045);
+  var bottom=frameMode==="caption"?Math.round(canvas.width*0.16):side;
+  var out=makeCanvas(canvas.width+side*2,canvas.height+side+bottom);
+  var x=out.getContext("2d");
+  x.fillStyle="#f7f2e6";x.fillRect(0,0,out.width,out.height);
+  x.strokeStyle="rgba(90,70,40,.35)";x.lineWidth=Math.max(1,canvas.width*0.0015);
+  x.strokeRect(side/2,side/2,out.width-side,out.height-side);
+  x.drawImage(canvas,side,side);
+  if(frameMode==="caption"){
+    var text=($("captionText").value.trim()||"Kenangan keluarga");
+    x.fillStyle="#4a3b28";
+    x.textAlign="center";x.textBaseline="middle";
+    x.font="italic 600 "+Math.round(canvas.width*0.038)+"px 'Zilla Slab',serif";
+    x.fillText(text,out.width/2,side+canvas.height+(bottom-side)/2+side*0.4,out.width-side*2);
+  }
+  return out;
+}
+
+syncSliders();
+})();
+</script>
+</body>
+</html>
